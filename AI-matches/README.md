@@ -9,9 +9,13 @@
 https://en.wikipedia.org/wiki/Matchbox_Educable_Noughts_and_Crosses_Engine
 В оригинальной идее - для игры в крестики-нолики, здесь реализация для игры в спички (Игра Баше).
 
-### Requirements:
+### Requirements and startup:
 
-    Python 3.6.x or higher
+* **Requirements:**    Python 3.6.x or higher, no third-party dependencies required
+* **Project structure:**
+  * `main.py` — a core module featuring an interface, a game loop, and command handling.
+  * `mem.py` — a module for state storage, move selection logic, and model training (`MemModel`).
+  * `gui.py` — a Tkinter GUI module (upd.2026-12-15). 
 
 ### Требования и запуск
 
@@ -19,6 +23,7 @@ https://en.wikipedia.org/wiki/Matchbox_Educable_Noughts_and_Crosses_Engine
 * **Структура проекта:**
   * `main.py` — основной модуль с интерфейсом, игровым циклом и управлением командами.
   * `mem.py` — модуль хранения состояний, логики выбора ходов и обучения модели (`MemModel`).
+  * `gui.py` — модуль графического интерфейса (upd.2026-12-15). 
 
 ### Rules:
 
@@ -29,7 +34,6 @@ https://en.wikipedia.org/wiki/Matchbox_Educable_Noughts_and_Crosses_Engine
     The winner is the one who took the last match/matches. 
     
     The player who goes first is chosen randomly.
-
 
 
 ### Правила игры:
@@ -78,3 +82,13 @@ Avalaible commands:
 | `help` | — | Вывести встроенную справку по всем доступным командам. |
 | `exit` | — | Завершить работу программы (также поддерживается выход по `Ctrl+C`). |
 
+
+![Console Interface](screenshot/console_game.png)
+
+## Update 2026-12-15:
+
+- Add simple GUI Tkinter module (created with help of another AI) 
+
+- Добавлен простой модуль GUI на Tkinter (создан при помощи и подсказках другого AI)
+
+![New GUI Interface](screenshot/gui_game.png)

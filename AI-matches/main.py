@@ -135,12 +135,12 @@ MESSAGES: Dict[str, Dict[str, str]] = {
 
 class MatchGame:
     def __init__(self, matches_count: int = 15, lang: str = "ru") -> None:
-        # Инициализируем на matches_count + 1, чтобы в модели были ключи 1..matches_count
-        self.model: MemModel = MemModel(matches_count + 1)
+        ## Инициализируем на matches_count + 1, чтобы в модели были ключи 1..matches_count
+        self.model: MemModel = MemModel(matches_count + 1) 
         self.learning: bool = True
         self.lang: str = lang if lang in MESSAGES else "en"
-
-        self.commands: Dict[str, Callable[[List[str]], None]] = {
+        
+        self.commands: Dict[str, Callable[[List[str]], None]] = { ## Диспетчер команд
             "exit": self._cmd_exit,
             "help": self._cmd_help,
             "show": self._cmd_show,
@@ -170,6 +170,7 @@ class MatchGame:
             self._cmd_exit([])
 
     def _get_command(self) -> List[str]:
+        """ Ждем команду от пользователя """
         while True:
             raw = input(self.t("prompt_cmd")).strip()
             if not raw:
@@ -181,13 +182,16 @@ class MatchGame:
             print(self.t("unknown_cmd", cmd=raw))
 
     def _cmd_exit(self, _: List[str]) -> None:
+        """ Сказать "спасибо" и выйти вон """
         print(self.t("goodbye"))
         sys.exit(0)
 
     def _cmd_help(self, _: List[str]) -> None:
+        """ Отобразить справку по командам """
         print(self.t("help"))
 
     def _cmd_lang(self, cmd: List[str]) -> None:
+        """ Выбрать один из доступных [en, ru] языков """
         if len(cmd) > 1 and cmd[1].lower() in MESSAGES:
             self.lang = cmd[1].lower()
             print(self.t("lang_changed"))
@@ -195,6 +199,7 @@ class MatchGame:
             print(self.t("lang_invalid"))
 
     def _cmd_list(self, _: List[str]) -> None:
+        """ Список сохраненных состояний модели """
         states = self.model.get_states_list()
         if states:
             for idx, state in enumerate(states, 1):
@@ -203,6 +208,7 @@ class MatchGame:
             print(self.t("empty_states"))
 
     def _cmd_load(self, cmd: List[str]) -> None:
+        """ Загрузить состояние модели из сохраненных """
         if len(cmd) < 2:
             print(self.t("no_name"))
             return
@@ -213,6 +219,7 @@ class MatchGame:
             print(self.t("loaded_err", name=name))
 
     def _cmd_save(self, cmd: List[str]) -> None:
+        """ Сохранить текущее состояние модели """
         if len(cmd) < 2:
             print(self.t("no_name"))
             return
@@ -223,6 +230,7 @@ class MatchGame:
             print(self.t("saved_err", name=name))
 
     def _cmd_delete(self, cmd: List[str]) -> None:
+        """ Удалить сохраненное состояние модели """
         if len(cmd) < 2:
             print(self.t("no_name"))
             return
@@ -236,27 +244,29 @@ class MatchGame:
             print(self.t("deleted_err", name=name))
 
     def _cmd_clear(self, _: List[str]) -> None:
+        """ Очистить (сбросить) все параметры модели """
         confirm = input(self.t("confirm_clear")).strip().lower()
         if confirm == "y":
             self.model.get_new_model(len(self.model.model) + 1)
             print(self.t("done"))
 
     def _cmd_show(self, _: List[str]) -> None:
+        """ Показать текущие параметры модели и вероятности ходов """
         choices = self.model.default_values
-
+        
         header_cols: List[str] = []
         for v in choices:
             col_text = self.t("tbl_take", v=v)
             header_cols.append(f"{col_text:<10}")
-
+        
         take_headers = " | ".join(header_cols)
         matches_hdr = self.t("tbl_matches")
         total_hdr = self.t("tbl_total")
-
+        
         header = f"{matches_hdr:<8} | {take_headers} | {total_hdr}"
         print(header)
         print("-" * len(header))
-
+        
         dash = "—"
         empty_cols = " | ".join([f"{dash:<10}" for _ in choices])
         losing_text = self.t("tbl_losing")
@@ -266,17 +276,18 @@ class MatchGame:
             if total == 0:
                 print(f"{matches:<8} | {empty_cols} | {losing_text}")
                 continue
-
+            
             probs: List[str] = []
             for choice in choices:
                 percent = (beads.count(choice) / total) * 100
                 pct_str = f"{percent:5.1f}%"
                 probs.append(f"{pct_str:<10}")
-
+            
             probs_str = " | ".join(probs)
             print(f"{matches:<8} | {probs_str} | {total}")
 
     def _get_turn_value(self, remaining_matches: int) -> int:
+        """ Получить значение хода игрока """
         choices = self.model.default_values
         while True:
             raw = input(self.t("prompt_turn", choices=choices)).strip()
@@ -287,13 +298,14 @@ class MatchGame:
             print(self.t("invalid_turn", choices=choices, n=remaining_matches))
 
     def _cmd_play(self, cmd: List[str]) -> None:
+        """ Старт процесса игры """
         if len(cmd) > 1:
             mode_arg = cmd[1].lower()
             if mode_arg == "nolearn":
                 self.learning = False
             elif mode_arg == "learn":
                 self.learning = True
-
+        
         mode_str = self.t("mode_learn") if self.learning else self.t("mode_nolearn")
         print(self.t("start_game", mode=mode_str))
 
@@ -302,7 +314,7 @@ class MatchGame:
 
         ai_turn = random.choice([True, False])
         print(self.t("first_ai") if ai_turn else self.t("first_player"))
-
+        
         while n > 0:
             if ai_turn:
                 j = self.model.choice(n)
@@ -317,7 +329,7 @@ class MatchGame:
             n -= j
             print(self.t("matches_left", n=n), "|" * n)
             ai_turn = not ai_turn
-
+        
         if ai_turn:
             print(self.t("you_win"))
             if self.learning:
@@ -330,6 +342,7 @@ class MatchGame:
         self.model.clear_steps()
         
     def _cmd_train(self, cmd: List[str]) -> None:
+        """ Самообучение модели (на играх с собой, по умолчанию 500) """
         games = 500
         if len(cmd) > 1:
             if cmd[1].isdigit() and int(cmd[1]) > 0:
@@ -341,10 +354,11 @@ class MatchGame:
         print(self.t("train_start", games=games))
         choices = self.model.default_values
         
-        # MemModel записывает в историю ходов все вызовы model.choice(n) за одну партию, 
-        # при игре ИИ против самого себя нельзя просто вызывать choice() 
-        # для обоих виртуальных игроков в одном экземпляре - 
-        # во время тренировки второй "виртуальный игрок" делает случайные (random.choice) допустимые ходы
+        ## MemModel записывает в историю ходов все вызовы model.choice(n) за одну партию, 
+        ## при игре против самого себя нельзя просто вызывать choice() 
+        ## для обоих виртуальных игроков в одном экземпляре - 
+        ## во время тренировки второй "виртуальный игрок" делает случайные (random.choice) допустимые ходы.
+        ## Пусть будет так -  считаем что второй игрок просто тупой ;)
         for _ in range(games):
             n = len(self.model.model)
             ai_turn = random.choice([True, False])
@@ -355,14 +369,14 @@ class MatchGame:
                     if j == 0:
                         j = 1
                 else:
-                    # Ход виртуального спарринг-партнера
+                    ## Ход виртуального спарринг-партнера
                     valid_moves = [c for c in choices if c <= n]
                     j = random.choice(valid_moves)
                 
                 n -= j
                 ai_turn = not ai_turn
                 
-            # ai_turn == True означает, что последний ход сделал спарринг-партнер (ИИ проиграл)
+            ## ai_turn == True означает, что последний ход сделал виртуальный спарринг-партнер (ИИ проиграл)
             if ai_turn:
                 self.model.punishment()
             else:
