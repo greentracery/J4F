@@ -20,17 +20,3 @@ or reflections on the topic "How to create a neural network using matchboxes wit
     
     The player who goes first is chosen randomly.
     
-## 2. WSChat - simple anonymous web chat using websockets, based on FastAPI
-
-Простенький анонимный веб-чат с использованием веб-сокетов, основанный на FastAPI. Просто эксперимент с вебсокетами, не более. 
-
-### Requirements:
-
-    - python 3.6.x or higher
-    - fastapi
-    - uvicorn
-    - gunicorn
-    - jinja2
-    - faker
-    
-
