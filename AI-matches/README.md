@@ -50,6 +50,7 @@ Avalaible commands:
 | `delete` | `<name>` | Delete model state snapshot with the specified name from storage|
 | `clear` | — | Reset current model state to defaults |
 | `lang` | `[ru \| en]` | Switch the language (f.e.: `lang en`) |
+| `train` | `[games]` | Self-training in games against itself (default: 500 games) |
 | `help` | — | Show this command list |
 | `exit` | — | Exit the program |
 
@@ -67,6 +68,7 @@ Avalaible commands:
 | `delete` | `<имя>` | Удалить сохраненный снимок модели из хранилища (требует подтверждения `y`). |
 | `clear` | — | Сбросить текущую модель к начальным (необученным) настройкам (требует подтверждения `y`). |
 | `lang` | `[ru \| en]` | Переключить язык интерфейса «на лету» (например: `lang en`). |
+| `train` | `[games]` | Самообучение в игре против самого себя (по умолчанию: 500 игр). |
 | `help` | — | Вывести встроенную справку по всем доступным командам. |
 | `exit` | — | Завершить работу программы (также поддерживается выход по `Ctrl+C`). |
 

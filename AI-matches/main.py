@@ -1,3 +1,10 @@
+# J4F - "Just For Fun", or "5-minute evening projects"
+# AI-matches console game, or how to create a neural network using matchboxes without a computer ;)
+# Homepage: https://github.com/greentracery/J4F
+# Requirements:
+# - python 3.6.x or higher
+#
+
 import random
 import sys
 from typing import Callable, Dict, List
@@ -22,8 +29,9 @@ MESSAGES: Dict[str, Dict[str, str]] = {
             "# 6. show - show the current model state probabilities\n"
             "# 7. clear - reset current model state to defaults\n"
             "# 8. lang [ru | en] - change interface language\n"
-            "# 9. help - show this command list\n"
-            "# 10. exit - exit the program\n"
+            "# 9. train [games] - self-train AI against itself (default: 500 games)\n"
+            "# 10. help - show this command list\n"
+            "# 11. exit - exit the program\n"
         ),
         "prompt_cmd": "Enter command (or type 'help' for commands list): ",
         "unknown_cmd": "Unknown command '{cmd}'",
@@ -58,6 +66,9 @@ MESSAGES: Dict[str, Dict[str, str]] = {
         "tbl_losing": "0 (losing position)",
         "lang_changed": "Language switched to English.",
         "lang_invalid": "Available languages: 'en', 'ru'. Example: lang ru",
+        "train_start": "Starting self-training for {games} games...",
+        "train_done": "Training complete! Games played: {games}.",
+        "train_invalid": "Invalid games count. Enter a positive integer (e.g., 'train 500').",
     },
     "ru": {
         "intro": (
@@ -77,8 +88,9 @@ MESSAGES: Dict[str, Dict[str, str]] = {
             "# 6. show - показать текущее состояние модели (вероятности ходов)\n"
             "# 7. clear - сбросить текущую модель к начальным настройкам\n"
             "# 8. lang [ru | en] - сменить язык интерфейса\n"
-            "# 9. help - показать этот список команд\n"
-            "# 10. exit - выйти из программы\n"
+            "# 9. train [кол-во] - самообучение ИИ против самого себя (по умолчанию: 500 игр)\n"
+            "# 10. help - показать этот список команд\n"
+            "# 11. exit - выйти из программы\n"
         ),
         "prompt_cmd": "Введите команду (или 'help' для просмотра списка команд): ",
         "unknown_cmd": "Неизвестная команда '{cmd}'",
@@ -113,6 +125,9 @@ MESSAGES: Dict[str, Dict[str, str]] = {
         "tbl_losing": "0 (проигрышная)",
         "lang_changed": "Язык изменен на русский.",
         "lang_invalid": "Доступные языки: 'en', 'ru'. Пример: lang en",
+        "train_start": "Запуск самообучения на {games} играх...",
+        "train_done": "Обучение завершено! Сыграно партий: {games}.",
+        "train_invalid": "Некорректное количество игр. Укажите целое положительное число (например: 'train 500').",
     },
 }
 
@@ -135,6 +150,7 @@ class MatchGame:
             "delete": self._cmd_delete,
             "play": self._cmd_play,
             "lang": self._cmd_lang,
+            "train": self._cmd_train,
         }
 
     def t(self, key: str, **kwargs: object) -> str:
@@ -311,6 +327,49 @@ class MatchGame:
                 self.model.encouragement()
 
         self.model.clear_steps()
+        
+    def _cmd_train(self, cmd: List[str]) -> None:
+        games = 500
+        if len(cmd) > 1:
+            if cmd[1].isdigit() and int(cmd[1]) > 0:
+                games = int(cmd[1])
+            else:
+                print(self.t("train_invalid"))
+                return
+        
+        print(self.t("train_start", games=games))
+        choices = self.model.default_values
+        
+        # MemModel записывает в историю ходов все вызовы model.choice(n) за одну партию, 
+        # при игре ИИ против самого себя нельзя просто вызывать choice() 
+        # для обоих виртуальных игроков в одном экземпляре - 
+        # во время тренировки второй "виртуальный игрок" делает случайные (random.choice) допустимые ходы
+        for _ in range(games):
+            n = len(self.model.model)
+            ai_turn = random.choice([True, False])
+
+            while n > 0:
+                if ai_turn:
+                    j = self.model.choice(n)
+                    if j == 0:
+                        j = 1
+                else:
+                    # Ход виртуального спарринг-партнера
+                    valid_moves = [c for c in choices if c <= n]
+                    j = random.choice(valid_moves)
+                
+                n -= j
+                ai_turn = not ai_turn
+                
+            # ai_turn == True означает, что последний ход сделал спарринг-партнер (ИИ проиграл)
+            if ai_turn:
+                self.model.punishment()
+            else:
+                self.model.encouragement()
+            
+            self.model.clear_steps()
+
+        print(self.t("train_done", games=games))
 
 
 def select_initial_language() -> str:
