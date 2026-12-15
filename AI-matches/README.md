@@ -1,41 +1,72 @@
 # AI-matches - simplest console self-learning game
 ## Or reflections on the topic "How to create a neural network using matchboxes without a computer" ;)
 
+Несложная консольная самообучамая игра в "спички". Игрок/компьютер каждым ходом может взять от одной до трёх спичек. 
+Выигрывает взявший последнюю спичку. Игрок, делающий первый ход, выбирается случайно.
+
+Игра реализует алгоритм обучения с подкреплением на основе классической концепции MENACE 
+(Matchbox Educable Noughts and Crosses Engine) - машина из спичечных коробков авторства Дональда Мичи
+https://en.wikipedia.org/wiki/Matchbox_Educable_Noughts_and_Crosses_Engine
+В оригинальной идее - для игры в крестики-нолики, здесь реализация для игры в спички (Игра Баше).
+
 ### Requirements:
 
-    python 3.6.x or higher
+    Python 3.6.x or higher
+
+### Требования и запуск
+
+* **Требования:** Python 3.6 или выше. Сторонние зависимости не требуются.
+* **Структура проекта:**
+  * `main.py` — основной модуль с интерфейсом, игровым циклом и управлением командами.
+  * `mem.py` — модуль хранения состояний, логики выбора ходов и обучения модели (`MemModel`).
 
 ### Rules:
 
-    There are a certain number of matches, each player can take from 1 to 3 in one turn.
+    There are a certain number of matches (default is **15**), each player can take from **1 to 3** in one turn.
     
     The winner is the one who took the last match/matches. 
     
     The player who goes first is chosen randomly.
 
+### Правила игры:
+
+    На столе находится определенное количество спичек (по умолчанию — **15**), за один ход игрок и ИИ по очереди берут от **1 до 3** спичек.
+    
+    Побеждает тот, кто заберет последнюю спичку (или последние спички).
+    
+    Право первого хода определяется случайным образом.
+
 ### Commands:
 
-    - play [learn | nolearn] - start new game with self-learning 
-        (default) or without self-learning,
-        parameter 'learn'|'nolearn' works like a toggle affecting subsequent 
-        games in session until it is changed again
-        
-    - list - show the list of saved model state's snapshots
-    
-    - load snapshot_name - loads model state snapshot 
-        with the specified name from storage
-        
-    - save snapshot_name - save current model state to snapshot 
-        with the specified name into the storage
-        
-    - delete snapshot_name - delete model state snapshot 
-        with the specified name from storage
-        
-    - show - show the current model state (just for curiosity) ;)
-    
-    - clear - reset current model state to defaults
-    
-    - help - show this command list
-    
-    - exit - exit the program
-    
+Avalaible commands:
+
+| Command | Args | Description |
+| :--- | :--- | :--- |
+| `play` | `[learn \| nolearn]` | Start new game with self-learning (default) or without self-learning, parameter 'learn'|'nolearn' works like a toggle affecting subsequent games in session until it is changed again |
+| `show` | — | Show the current model state (just for curiosity) |
+| `list` | — | Show the list of saved model state's snapshots|
+| `save` | `<name>` | Save current model state to snapshot with the specified name into the storage (f.e.: `save trained_v1`)|
+| `load` | `<name>` | Loads model state snapshot with the specified name from storage (f.e.: `load trained_v1`)|
+| `delete` | `<name>` | Delete model state snapshot with the specified name from storage|
+| `clear` | — | Reset current model state to defaults |
+| `lang` | `[ru \| en]` | Switch the language (f.e.: `lang en`) |
+| `help` | — | Show this command list |
+| `exit` | — | Exit the program |
+
+### Список консольных команд:
+
+В главном меню доступны следующие команды:
+
+| Команда | Аргументы | Описание |
+| :--- | :--- | :--- |
+| `play` | `[learn \| nolearn]` | Начать новую партию. Необязательный параметр переключает режим самообучения для текущей и всех последующих игр в сессии (по умолчанию `learn` включен). |
+| `show` | — | Вывести таблицу текущего состояния модели: вероятность выбора каждого хода (в %) и общее количество «бусин» для каждого остатка спичек. |
+| `list` | — | Показать список всех сохраненных снимков (состояний) обученной модели. |
+| `save` | `<имя>` | Сохранить текущее состояние модели в хранилище под указанным именем (например: `save trained_v1`). |
+| `load` | `<имя>` | Загрузить ранее сохраненное состояние модели из хранилища (например: `load trained_v1`). |
+| `delete` | `<имя>` | Удалить сохраненный снимок модели из хранилища (требует подтверждения `y`). |
+| `clear` | — | Сбросить текущую модель к начальным (необученным) настройкам (требует подтверждения `y`). |
+| `lang` | `[ru \| en]` | Переключить язык интерфейса «на лету» (например: `lang en`). |
+| `help` | — | Вывести встроенную справку по всем доступным командам. |
+| `exit` | — | Завершить работу программы (также поддерживается выход по `Ctrl+C`). |
+
