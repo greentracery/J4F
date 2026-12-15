@@ -7,6 +7,7 @@
 
 import random
 import sys
+import argparse
 from typing import Callable, Dict, List
 from mem import MemModel
 
@@ -371,8 +372,28 @@ class MatchGame:
 
         print(self.t("train_done", games=games))
 
+def parse_args() -> argparse.Namespace:
+    """ Параметры запуска: 
+        -m (--matches): число спичек (по умолчанию 15), 
+        -l (--lang): язык [ru, en]
+    """
+    parser = argparse.ArgumentParser(description="AI-Matches (MENACE RL) console game")
+    parser.add_argument(
+        "-m", "--matches",
+        type=int,
+        default=15,
+        help="Initial number of matches (default: 15)"
+    )
+    parser.add_argument(
+        "-l", "--lang",
+        choices=["ru", "en"],
+        default=None,
+        help="Interface language: 'ru' or 'en'"
+    )
+    return parser.parse_args()
 
 def select_initial_language() -> str:
+    """ Выбираем язык, если не передан параметром при запуске """
     while True:
         choice = input("Select language / Выберите язык (en / ru) [ru]: ").strip().lower()
         if not choice:
@@ -383,6 +404,8 @@ def select_initial_language() -> str:
 
 
 if __name__ == "__main__":
-    selected_lang = select_initial_language()
-    game = MatchGame(matches_count=15, lang=selected_lang)
+    args = parse_args()
+    matches = args.matches if args.matches > 3 else 15
+    selected_lang = args.lang if args.lang else select_initial_language()
+    game = MatchGame(matches_count=matches, lang=selected_lang)
     game.run()

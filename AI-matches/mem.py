@@ -11,7 +11,6 @@ from typing import Dict, List, Optional, Tuple
 
 class MemModel:
     def __init__(self, n: int = 15, datafile: str = "model.data"):
-        """ По умолчанию 14 элементов (нумерация с 1)."""
         self.datafile = datafile
         self.default_values = (1, 2, 3)
         self.steps: List[Tuple[int, int]] = []
