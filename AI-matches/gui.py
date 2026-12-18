@@ -130,7 +130,7 @@ class MatchesGUI:
         self.matches_setup_lbl = ttk.Label(matches_setup_frame)
         self.matches_setup_lbl.pack(side=tk.LEFT, padx=(0, 5))
 
-        self.matches_spin = ttk.Spinbox(
+        self.matches_spin = tk.Spinbox(
             matches_setup_frame, from_=4, to=50, width=5, textvariable=self.matches_var
         )
         self.matches_spin.pack(side=tk.LEFT, padx=(0, 5))
